@@ -62,7 +62,7 @@ public static class DependencyInjection
         }
         
         var storageProvider = configuration["StorageSettings:Provider"] ?? "Local";
-        if (storageProvider == "Cloudinary")
+        if (string.Equals(storageProvider, "Cloudinary", StringComparison.OrdinalIgnoreCase))
         {
             services.AddScoped<TicketingApiNet.Domain.Interfaces.IStorageService, TicketingApiNet.Infrastructure.Services.CloudinaryStorageService>();
         }

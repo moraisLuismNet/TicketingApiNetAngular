@@ -93,13 +93,6 @@ app.UseMiddleware<TicketingApiNet.Api.Middleware.RequestLoggingMiddleware>();
 app.UseAuthentication();
 app.UseAuthorization();
 
-app.UseStaticFiles(new StaticFileOptions
-{
-    FileProvider = new Microsoft.Extensions.FileProviders.PhysicalFileProvider(
-        Path.Combine(builder.Environment.ContentRootPath, "Uploads")),
-    RequestPath = "/Uploads"
-});
-
 app.MapControllers();
 
 // Seeding Logic

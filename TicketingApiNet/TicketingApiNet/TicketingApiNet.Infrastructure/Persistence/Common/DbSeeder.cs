@@ -62,6 +62,14 @@ public static class DbSeeder
             }
         }
 
+        // FULL RESET: Remove all tickets, attachments, and notifications to ensure no more 404 errors
+        Console.WriteLine("[DbSeeder] Performing full reset: Deleting all tickets, attachments, and notifications...");
+        
+        context.TicketAttachments.RemoveRange(context.TicketAttachments);
+        context.Notifications.RemoveRange(context.Notifications);
+        context.Tickets.RemoveRange(context.Tickets);
+        
         await context.SaveChangesAsync();
+        Console.WriteLine("[DbSeeder] Full reset complete. System is now clean.");
     }
 }

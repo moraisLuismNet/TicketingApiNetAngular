@@ -9,12 +9,13 @@ services:
       - ASPNETCORE_ENVIRONMENT=Development
       - ASPNETCORE_URLS=http://+:80
       - DatabaseSettings__ConnectionStrings__SqlServer=Server=sqlserver_db;Database=TicketingDb;User Id=sa;Password=YourStrongPassword123!;TrustServerCertificate=True;MultipleActiveResultSets=True
-      - StorageSettings__Provider=Local
+      - StorageSettings__Provider=Cloudinary
       - BREVO_API_KEY=${BREVO_API_KEY}
+      - CloudinarySettings__CloudName=${CLOUDINARY_CLOUD_NAME}
+      - CloudinarySettings__ApiKey=${CLOUDINARY_API_KEY}
+      - CloudinarySettings__ApiSecret=${CLOUDINARY_API_SECRET}
     depends_on:
       - sqlserver
-    volumes:
-      - ./TicketingApiNet/TicketingApiNet/Uploads:/app/Uploads
     networks:
       - ticketingnet
 

@@ -1,22 +1,45 @@
 using CloudinaryDotNet;
 using CloudinaryDotNet.Actions;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
 using TicketingApiNet.Domain.Interfaces;
 
 namespace TicketingApiNet.Infrastructure.Services;
 
 public class CloudinaryStorageService : IStorageService
 {
+    private readonly ILogger<CloudinaryStorageService> _logger;
     private readonly Cloudinary _cloudinary;
 
-    public CloudinaryStorageService(IConfiguration configuration)
+    public CloudinaryStorageService(IConfiguration configuration, ILogger<CloudinaryStorageService> logger)
     {
-        var cloudName = configuration["CloudinarySettings:CloudName"];
-        var apiKey = configuration["CloudinarySettings:ApiKey"];
-        var apiSecret = configuration["CloudinarySettings:ApiSecret"];
+        _logger = logger;
+        
+        var cloudName = GetConfigValue(configuration, "CloudinarySettings:CloudName", "CLOUDINARY_CLOUD_NAME");
+        var apiKey = GetConfigValue(configuration, "CloudinarySettings:ApiKey", "CLOUDINARY_API_KEY");
+        var apiSecret = GetConfigValue(configuration, "CloudinarySettings:ApiSecret", "CLOUDINARY_API_SECRET");
+
+        if (string.IsNullOrEmpty(cloudName) || string.IsNullOrEmpty(apiKey) || string.IsNullOrEmpty(apiSecret))
+        {
+            _logger.LogError("Cloudinary configuration is incomplete. CloudName: {CloudName}, ApiKey: {ApiKey}, ApiSecret: {ApiSecret}", 
+                string.IsNullOrEmpty(cloudName) ? "MISSING" : "SET",
+                string.IsNullOrEmpty(apiKey) ? "MISSING" : "SET",
+                string.IsNullOrEmpty(apiSecret) ? "MISSING" : "SET");
+        }
 
         var account = new Account(cloudName, apiKey, apiSecret);
         _cloudinary = new Cloudinary(account);
+    }
+
+    private string? GetConfigValue(IConfiguration configuration, string configKey, string envKey)
+    {
+        var value = configuration[configKey];
+        if (!string.IsNullOrEmpty(value) && !value.StartsWith("${"))
+        {
+            return value;
+        }
+
+        return Environment.GetEnvironmentVariable(envKey);
     }
 
     public async Task<string> UploadFileAsync(Stream fileStream, string fileName)
