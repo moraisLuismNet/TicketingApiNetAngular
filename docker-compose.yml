@@ -1,0 +1,47 @@
+services:
+  ecommercedsapi:
+    build:
+      context: ./TicketingApiNet
+      dockerfile: Dockerfile
+    ports:
+      - "5265:80"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=http://+:80
+      - ConnectionStrings__Connection=Server=sqlserver;Database=TicketingDb;User=sa;Password=YourStrongPassword123!;TrustServerCertificate=True;MultipleActiveResultSets=True
+    depends_on:
+      - sqlserver
+    networks:
+      - ticketingnet
+
+  ecommercedsangular:
+    build:
+      context: ./TicketingAngular
+      dockerfile: Dockerfile
+    ports:
+      - "4200:80"
+    environment:
+      - NODE_ENV=development
+    depends_on:
+      - ticketingapi
+    networks:
+      - ticketingnet
+
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      - SA_PASSWORD=YourStrongPassword123!
+      - ACCEPT_EULA=Y
+    ports:
+      - "1433:1433"
+    volumes:
+      - sqlserver_data:/var/opt/mssql
+    networks:
+      - ticketingnet
+
+volumes:
+  sqlserver_data:
+
+networks:
+  ecommercedsnet:
+    driver: bridge
