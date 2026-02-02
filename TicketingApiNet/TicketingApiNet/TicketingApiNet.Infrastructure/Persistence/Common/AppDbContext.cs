@@ -47,7 +47,10 @@ namespace TicketingApiNet.Infrastructure.Persistence.Common
 
                 var auditEntry = new AuditEntry(entry);
                 auditEntry.EntityName = entry.Entity.GetType().Name;
-                auditEntry.UserId = _currentUserService.UserId ?? 1; // Default to 1 (Admin) if no user is found
+                if (_currentUserService.UserId == null)
+                    continue;
+
+                auditEntry.UserId = _currentUserService.UserId.Value;
                 auditEntries.Add(auditEntry);
 
                 foreach (var property in entry.Properties)

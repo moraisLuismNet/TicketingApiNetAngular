@@ -26,7 +26,11 @@ public class AuthController : BaseApiController
         }
         catch (System.Exception ex)
         {
-            return Unauthorized(new { message = ex.Message });
+            if (ex.Message == "Invalid credentials")
+            {
+                return Unauthorized(new { message = ex.Message });
+            }
+            throw; // Let ExceptionHandlingMiddleware handle other errors
         }
     }
 

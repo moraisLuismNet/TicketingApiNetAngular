@@ -60,9 +60,18 @@ public static class DependencyInjection
             services.AddScoped<TicketingApiNet.Domain.Interfaces.ITicketRepository, TicketingApiNet.Infrastructure.Persistence.Repositories.EfTicketRepository>();
             services.AddScoped<TicketingApiNet.Domain.Interfaces.IAuditLogRepository, TicketingApiNet.Infrastructure.Persistence.Repositories.EfAuditLogRepository>();
         }
+        
+        var storageProvider = configuration["StorageSettings:Provider"] ?? "Local";
+        if (storageProvider == "Cloudinary")
+        {
+            services.AddScoped<TicketingApiNet.Domain.Interfaces.IStorageService, TicketingApiNet.Infrastructure.Services.CloudinaryStorageService>();
+        }
+        else
+        {
+            services.AddScoped<TicketingApiNet.Domain.Interfaces.IStorageService, TicketingApiNet.Infrastructure.Services.LocalStorageService>();
+        }
 
         services.AddScoped<TicketingApiNet.Domain.Interfaces.IEmailService, TicketingApiNet.Infrastructure.Services.BrevoEmailService>();
-        services.AddScoped<TicketingApiNet.Domain.Interfaces.IStorageService, TicketingApiNet.Infrastructure.Services.CloudinaryStorageService>();
 
         services.AddSingleton<TicketingApiNet.Application.Interfaces.Authentication.IJwtTokenGenerator, TicketingApiNet.Infrastructure.Authentication.JwtTokenGenerator>();
         services.AddHttpContextAccessor();

@@ -11,12 +11,12 @@
 **/*.cache
 **/*.log
 **/*.md
-**/*.png
-**/*.jpg
-**/*.jpeg
-**/*.gif
-**/*.svg
-**/*.ico
+# **/*.png
+# **/*.jpg
+# **/*.jpeg
+# **/*.gif
+# **/*.svg
+# **/*.ico
 **/*.bak
 **/*.tmp
 **/*.swp

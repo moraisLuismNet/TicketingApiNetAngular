@@ -34,6 +34,8 @@ namespace TicketingApiNet.Infrastructure.Services
                 return (false, "Brevo API Key is missing.");
             }
 
+            _logger.LogInformation("Sending email to {To} with subject '{Subject}'", to, subject);
+
             var requestBody = new
             {
                 sender = new { name = fromName, email = fromEmail },
@@ -42,7 +44,9 @@ namespace TicketingApiNet.Infrastructure.Services
                 htmlContent = body
             };
 
-            return await SendBrevoRequestAsync(requestBody, apiKey);
+            var result = await SendBrevoRequestAsync(requestBody, apiKey);
+            _logger.LogInformation("Email sending result for {To}: Success={Success}, Error={Error}", to, result.Success, result.ErrorMessage);
+            return result;
         }
 
         public async Task<(bool Success, string? ErrorMessage)> SendTemplateEmailAsync<T>(string to, string templateId, T model)

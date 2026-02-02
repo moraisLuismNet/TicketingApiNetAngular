@@ -4,6 +4,7 @@ using Microsoft.OpenApi.Models;
 using Microsoft.AspNetCore.RateLimiting;
 using System.Threading.RateLimiting;
 using DotNetEnv;
+using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -81,7 +82,7 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
-app.UseHttpsRedirection();
+// app.UseHttpsRedirection();
 
 app.UseCors("DefaultPolicy");
 app.UseRateLimiter();
@@ -92,6 +93,13 @@ app.UseMiddleware<TicketingApiNet.Api.Middleware.RequestLoggingMiddleware>();
 app.UseAuthentication();
 app.UseAuthorization();
 
+app.UseStaticFiles(new StaticFileOptions
+{
+    FileProvider = new Microsoft.Extensions.FileProviders.PhysicalFileProvider(
+        Path.Combine(builder.Environment.ContentRootPath, "Uploads")),
+    RequestPath = "/Uploads"
+});
+
 app.MapControllers();
 
 // Seeding Logic
@@ -101,6 +109,10 @@ using (var scope = app.Services.CreateScope())
     try
     {
         var context = services.GetRequiredService<TicketingApiNet.Infrastructure.Persistence.Common.AppDbContext>();
+        
+        // Ensure Database is migrated
+        await context.Database.MigrateAsync();
+        
         await TicketingApiNet.Infrastructure.Persistence.Common.DbSeeder.SeedAsync(context);
     }
     catch (Exception ex)

@@ -1,20 +1,25 @@
 services:
-  ecommercedsapi:
+  ticketingapi:
     build:
-      context: ./TicketingApiNet
-      dockerfile: Dockerfile
+      context: ./TicketingApiNet/TicketingApiNet
+    container_name: ticketingapi
     ports:
       - "5265:80"
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
       - ASPNETCORE_URLS=http://+:80
-      - ConnectionStrings__Connection=Server=sqlserver;Database=TicketingDb;User=sa;Password=YourStrongPassword123!;TrustServerCertificate=True;MultipleActiveResultSets=True
+      - DatabaseSettings__ConnectionStrings__SqlServer=Server=sqlserver_db;Database=TicketingDb;User Id=sa;Password=YourStrongPassword123!;TrustServerCertificate=True;MultipleActiveResultSets=True
+      - StorageSettings__Provider=Local
+      - BREVO_API_KEY=${BREVO_API_KEY}
     depends_on:
       - sqlserver
+    volumes:
+      - ./TicketingApiNet/TicketingApiNet/Uploads:/app/Uploads
     networks:
       - ticketingnet
 
-  ecommercedsangular:
+  ticketingangular:
+    container_name: ticketingangular
     build:
       context: ./TicketingAngular
       dockerfile: Dockerfile
@@ -28,6 +33,7 @@ services:
       - ticketingnet
 
   sqlserver:
+    container_name: sqlserver_db
     image: mcr.microsoft.com/mssql/server:2022-latest
     environment:
       - SA_PASSWORD=YourStrongPassword123!
@@ -43,5 +49,6 @@ volumes:
   sqlserver_data:
 
 networks:
-  ecommercedsnet:
+  ticketingnet:
     driver: bridge
+
